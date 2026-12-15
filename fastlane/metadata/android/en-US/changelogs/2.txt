@@ -1,0 +1,10 @@
+PromptForge 2.0.0 — the v2 overhaul
+
+• Editorial "ink on paper" visual system: warm paper / near-black dark theme, cobalt primary, vermilion secondary, monospace metadata labels
+• New Studio tab: one-field quick composer (type or speak the task), mode/target chips and depth selector, featured templates and recent saves
+• Target-aware prompts: pick ChatGPT, Claude, Gemini, Grok, Llama, Midjourney, DALL-E, Sora, Veo, Copilot or Cursor — Midjourney gets --ar / --style raw and style/light/composition/aspect fields, Sora/Veo get shot plans and camera notes, Copilot/Cursor get specs and acceptance criteria
+• Builder gains role/audience chips, tone/format/length/language controls, guardrails, examples and (for Advanced+) techniques
+• Voice input: tap the mic on the Studio or Builder goal field and say the task; it fills the same field
+• Image and video starter templates; template search and category filters
+• 11 unit tests for PromptEngine: per-level structure, target families, techniques, scoring/tips, template drafts
+• Version bump: versionCode 2, versionName 2.0.0

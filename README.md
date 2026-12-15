@@ -4,8 +4,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-E85D75.svg)](LICENSE)
 [![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-0F8F7E.svg)](https://developer.android.com)
 
-A fully offline prompt workshop for Android. Turn a rough idea into a structured,
-ready-to-paste prompt at four levels of depth.
+A fully offline prompt workshop for Android. Turn a rough idea — typed or spoken — into a structured,
+ready-to-paste prompt at four levels of depth, for the model you pick.
 
 **[Download the latest APK](https://github.com/Gilanoix31/promptforge/releases/latest)** · Kotlin + Jetpack Compose · no account, no network permission.
 
@@ -23,10 +23,12 @@ ready-to-paste prompt at four levels of depth.
 - **Live builder** — fields change with the selected depth; switching levels keeps your text.
 - **Quality score** — 0–98 with actionable tips computed on-device.
 - **Preview** — combined / system / user views, word & token estimate, selectable monospace text.
-- **Library** — save, favourite, search, filter by depth, delete; persisted in private storage.
-- **21 starter templates** across marketing, product, engineering, writing, research and planning.
+- **Library** — save, favourite, search, filter by depth, duplicate, delete; persisted in private storage.
+- **26 starter templates** across marketing, product, engineering, writing, research, planning and visual work.
 - **Copy & share** — send a prompt to any AI chat, notes app or teammate.
 - **Themes** — system / light / dark, each depth with its own accent palette.
+- **Target-aware prompts** — pick a model (ChatGPT, Claude, Gemini, Grok, Llama, Midjourney, DALL-E, Sora, Veo, Copilot, Cursor) and the prompt is formatted for it: Midjourney gets `--ar`/`--style raw` and style/light/composition/aspect fields, Sora/Veo get shot plans and camera notes, Copilot/Cursor get specs and acceptance criteria.
+- **Voice input** — tap the mic on the Studio or Builder goal field and say the task; it fills the same field.
 - **No network, no account, no tracking** — prompts are assembled locally from your words.
 
 ## Project
@@ -35,12 +37,12 @@ ready-to-paste prompt at four levels of depth.
 app/src/main/java/com/antigem/promptforge/
 ├── MainActivity.kt
 ├── data/          Templates.kt · PromptStore.kt
-├── logic/         PromptGenerator.kt      (generation, scoring, tips)
+├── logic/         PromptEngine.kt         (generation, target formatting, scoring, tips)
 ├── model/         Models.kt               (levels, draft, saved prompt, options)
 └── ui/
     ├── App.kt, PromptViewModel.kt
     ├── components/Components.kt
-    ├── screens/   Home · Templates · Builder · Preview · Library · Settings
+    ├── screens/   Studio · Templates · Builder · Preview · Library · Settings
     └── theme/Theme.kt
 ```
 
@@ -84,6 +86,7 @@ losing the upload key means a key reset before you can publish updates.
 
 ## Tests
 
-`PromptGeneratorTest` covers per-level prompt structure, guardrails, reasoning,
-system/user splitting for Complex, scoring expectations, tips for a missing
-goal, and every template converting into a usable draft.
+`PromptEngineTest` (11 tests) covers per-level prompt structure, target-specific
+formatting (Midjourney parameters, Sora shot plans, Copilot acceptance
+criteria), techniques, scoring expectations, tips for a missing goal, and
+every template converting into a usable draft.

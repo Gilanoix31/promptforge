@@ -1,30 +1,22 @@
 package com.antigem.promptforge.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -38,188 +30,176 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
-import com.antigem.promptforge.model.PromptLevel
+import androidx.compose.ui.unit.sp
 import com.antigem.promptforge.model.PromptTemplate
+import com.antigem.promptforge.ui.components.Chip
 import com.antigem.promptforge.ui.components.EmptyState
-import com.antigem.promptforge.ui.components.SelectablePill
-import com.antigem.promptforge.ui.components.ScreenTitle
-import com.antigem.promptforge.ui.components.TemplateListCard
-import com.antigem.promptforge.ui.theme.levelColors
+import com.antigem.promptforge.ui.components.Hairline
+import com.antigem.promptforge.ui.components.MonoLabel
+import com.antigem.promptforge.ui.components.PFButton
+import com.antigem.promptforge.ui.components.TemplateRow
 
 @Composable
 fun TemplatesScreen(
     templates: List<PromptTemplate>,
     onTemplateClick: (PromptTemplate) -> Unit,
-    modifier: Modifier = Modifier,
+    onStartBlank: () -> Unit,
 ) {
-    var search by rememberSaveable { mutableStateOf("") }
-    var selectedLevel by rememberSaveable { mutableStateOf<String>("all") }
-    val selected = PromptLevel.entries.firstOrNull { it.name == selectedLevel }
-    val filtered = remember(search, selectedLevel, templates) {
+    var query by rememberSaveable { mutableStateOf("") }
+    var category by rememberSaveable { mutableStateOf("All") }
+    val categories = remember(templates) {
+        listOf("All") + templates.map { it.category }.distinct().sorted()
+    }
+    val filtered = remember(query, category, templates) {
         templates.filter { template ->
-            val matchesLevel = selected == null || template.level == selected
-            val query = search.trim().lowercase()
-            val matchesSearch = query.isBlank() ||
-                template.title.lowercase().contains(query) ||
-                template.description.lowercase().contains(query) ||
-                template.category.lowercase().contains(query) ||
-                template.tags.any { it.lowercase().contains(query) }
-            matchesLevel && matchesSearch
+            (category == "All" || template.category == category) &&
+                (
+                    query.isBlank() ||
+                        template.title.contains(query, ignoreCase = true) ||
+                        template.description.contains(query, ignoreCase = true) ||
+                        template.tags.any { it.contains(query, ignoreCase = true) } ||
+                        template.category.contains(query, ignoreCase = true)
+                    )
         }
     }
 
     LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .statusBarsPadding(),
+        modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item(key = "title") {
-            ScreenTitle(
-                title = "Template library",
-                subtitle = "Proven starting points for the work you actually do.",
-                modifier = Modifier.padding(top = 12.dp),
-                trailing = {
-                    Box(
-                        modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        IconButton(
-                            onClick = { filtered.randomOrNull()?.let(onTemplateClick) },
-                            enabled = filtered.isNotEmpty(),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Outlined.Refresh,
-                                contentDescription = "Open a random template",
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                    }
-                },
-            )
-        }
-
-        item(key = "search") {
-            OutlinedTextField(
-                value = search,
-                onValueChange = { search = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                placeholder = {
-                    Text(
-                        text = "Search templates, categories or tags…",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    )
-                },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Search,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                },
-                trailingIcon = if (search.isNotBlank()) {
-                    {
-                        IconButton(onClick = { search = "" }) {
-                            Icon(
-                                imageVector = Icons.Outlined.Close,
-                                contentDescription = "Clear search",
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                } else null,
-                singleLine = true,
-                shape = RoundedCornerShape(18.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    cursorColor = MaterialTheme.colorScheme.primary,
-                ),
-            )
-        }
-
-        item(key = "filters") {
+        item {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 18.dp)) {
+                MonoLabel("Starters")
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "Templates",
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "${templates.size} prompts across writing, code, research, planning and visual work. Open one and make it yours.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(16.dp))
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = {
+                        Text("Search templates", style = MaterialTheme.typography.bodyMedium)
+                    },
+                    leadingIcon = {
+                        Text("⌕", fontFamily = FontFamily.Monospace, fontSize = 16.sp)
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(10.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        cursorColor = MaterialTheme.colorScheme.primary,
+                    ),
+                )
+            }
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 20.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                item {
-                    SelectablePill(
-                        text = "All",
-                        selected = selected == null,
-                        onClick = { selectedLevel = "all" },
-                    )
-                }
-                items(PromptLevel.entries) { level ->
-                    SelectablePill(
-                        text = level.label,
-                        selected = selected == level,
-                        accent = level.levelColors().accent,
-                        onClick = { selectedLevel = level.name },
+                items(categories) { c ->
+                    Chip(
+                        text = c,
+                        selected = c == category,
+                        onClick = { category = c },
                     )
                 }
             }
         }
 
-        item(key = "count") {
+        item {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 14.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp))
+                    .clickable(onClick = onStartBlank)
+                    .padding(horizontal = 14.dp, vertical = 13.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .width(34.dp)
+                            .height(34.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text("+", color = MaterialTheme.colorScheme.onPrimaryContainer, fontFamily = FontFamily.Monospace, fontSize = 16.sp)
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            "Start from a blank page",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                        Text(
+                            "Pick a model, a depth and write one line.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text("→", color = MaterialTheme.colorScheme.primary, fontFamily = FontFamily.Monospace, fontSize = 14.sp)
+                }
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
+                    .padding(horizontal = 20.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "${filtered.size} ${if (filtered.size == 1) "starter" else "starters"}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontWeight = FontWeight.Bold,
-                )
+                MonoLabel(if (category == "All") "All categories" else category)
                 Spacer(Modifier.weight(1f))
-                if (selected != null) {
-                    Text(
-                        text = selected.description,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = selected.levelColors().accent,
-                        maxLines = 1,
-                    )
-                }
+                MonoLabel("${filtered.size} shown")
             }
+            Spacer(Modifier.height(6.dp))
+            Hairline(Modifier.padding(horizontal = 20.dp))
         }
 
         if (filtered.isEmpty()) {
-            item(key = "empty") {
+            item {
                 EmptyState(
-                    symbol = "⌕",
-                    title = "No templates found",
-                    body = "Try a shorter search or switch the depth filter.",
-                    actionText = "Clear filters",
-                    onAction = {
-                        search = ""
-                        selectedLevel = "all"
+                    glyph = "⌕",
+                    title = "Nothing matches",
+                    body = "Try a shorter search, or clear the category filter.",
+                    action = {
+                        PFButton(
+                            text = "Clear filters",
+                            onClick = {
+                                query = ""
+                                category = "All"
+                            },
+                            fill = false,
+                        )
                     },
                 )
             }
         } else {
-            items(filtered, key = { it.id }) { template ->
-                TemplateListCard(
-                    template = template,
+            items(filtered) { template ->
+                TemplateRow(
+                    title = template.title,
+                    description = template.description,
+                    mode = template.resolvedMode,
+                    level = template.level,
+                    target = template.target,
                     onClick = { onTemplateClick(template) },
-                    modifier = Modifier.padding(horizontal = 20.dp),
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
                 )
             }
         }

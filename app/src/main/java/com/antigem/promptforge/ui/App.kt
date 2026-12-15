@@ -4,25 +4,30 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Create
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,18 +36,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.antigem.promptforge.data.TemplateLibrary
-import com.antigem.promptforge.model.PromptTemplate
-import com.antigem.promptforge.model.SavedPrompt
 import com.antigem.promptforge.model.Tab
+import com.antigem.promptforge.model.defaultSavedTitle
 import com.antigem.promptforge.model.sharePrompt
+import com.antigem.promptforge.ui.components.Hairline
 import com.antigem.promptforge.ui.screens.BuilderScreen
-import com.antigem.promptforge.ui.screens.HomeScreen
 import com.antigem.promptforge.ui.screens.LibraryScreen
 import com.antigem.promptforge.ui.screens.PreviewScreen
 import com.antigem.promptforge.ui.screens.SettingsScreen
+import com.antigem.promptforge.ui.screens.StudioScreen
 import com.antigem.promptforge.ui.screens.TemplatesScreen
 import com.antigem.promptforge.ui.theme.PromptForgeTheme
 
@@ -60,33 +67,32 @@ fun PromptForgeApp(viewModel: PromptViewModel = viewModel()) {
     }
 
     PromptForgeTheme(themeMode = viewModel.themeMode) {
-        BackHandler(enabled = viewModel.overlay != null || viewModel.currentTab != Tab.HOME) {
+        BackHandler(enabled = viewModel.overlay != null || viewModel.currentTab != Tab.STUDIO) {
             when {
                 viewModel.overlay is Overlay.Preview -> viewModel.backFromPreview()
                 viewModel.overlay is Overlay.Builder -> viewModel.backFromBuilder()
-                viewModel.currentTab != Tab.HOME -> viewModel.selectTab(Tab.HOME)
+                viewModel.currentTab != Tab.STUDIO -> viewModel.selectTab(Tab.STUDIO)
             }
         }
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .then(Modifier),
+                .background(MaterialTheme.colorScheme.background),
         ) {
             when (val overlay = viewModel.overlay) {
-                null -> {
-                    MainTabs(viewModel = viewModel)
-                }
-
-                Overlay.Builder -> {
-                    BuilderScreen(
-                        draft = viewModel.draft,
-                        onDraftChange = viewModel::updateDraft,
-                        onBack = viewModel::backFromBuilder,
-                        onReset = { viewModel.resetDraft() },
-                        onGenerate = viewModel::generate,
-                    )
-                }
+                null -> MainTabs(viewModel)
+                Overlay.Builder -> BuilderScreen(
+                    draft = viewModel.draft,
+                    onDraftChange = viewModel::updateDraft,
+                    onLevelChange = viewModel::setDraftLevel,
+                    onModeChange = viewModel::setDraftMode,
+                    onTargetChange = viewModel::setDraftTarget,
+                    onToggleTechnique = viewModel::toggleTechnique,
+                    onBack = viewModel::backFromBuilder,
+                    onReset = { viewModel.resetDraft() },
+                    onGenerate = viewModel::generate,
+                )
 
                 is Overlay.Preview -> {
                     val generated = viewModel.generated
@@ -96,8 +102,9 @@ fun PromptForgeApp(viewModel: PromptViewModel = viewModel()) {
                         }
                         PreviewScreen(
                             generated = generated,
-                            draft = viewModel.draft,
+                            suggestedTitle = saved?.title ?: defaultSavedTitle(viewModel.draft),
                             savedPrompt = saved,
+                            fromBuilder = overlay.fromBuilder,
                             onBack = viewModel::backFromPreview,
                             onSave = { title -> viewModel.saveCurrent(title) },
                             onCopy = { text -> copyPrompt(context, text, viewModel) },
@@ -110,6 +117,7 @@ fun PromptForgeApp(viewModel: PromptViewModel = viewModel()) {
                             },
                             onToggleFavorite = { saved?.let { viewModel.toggleFavorite(it.id) } },
                             onDelete = { saved?.let { viewModel.deleteSaved(it.id) } },
+                            onRefine = viewModel::refineFromPreview,
                         )
                     }
                 }
@@ -120,16 +128,14 @@ fun PromptForgeApp(viewModel: PromptViewModel = viewModel()) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 92.dp),
+                    .padding(start = 16.dp, end = 16.dp, bottom = 84.dp),
             )
         }
     }
 }
 
 @Composable
-private fun MainTabs(
-    viewModel: PromptViewModel,
-) {
+private fun MainTabs(viewModel: PromptViewModel) {
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -141,30 +147,43 @@ private fun MainTabs(
             )
         },
     ) { innerPadding ->
-        Box(modifier = Modifier.padding(innerPadding)) {
+        Box(
+            modifier = Modifier
+                .padding(innerPadding)
+                .statusBarsPadding()
+                .imePadding(),
+        ) {
             when (viewModel.currentTab) {
-                Tab.HOME -> HomeScreen(
+                Tab.STUDIO -> StudioScreen(
                     savedPrompts = viewModel.savedPrompts,
-                    templates = TemplateLibrary.featured(),
+                    templates = TemplateLibrary.featured().take(3),
                     totalTemplates = TemplateLibrary.all.size,
-                    defaultLevel = viewModel.defaultLevel,
-                    onLevelClick = { level -> viewModel.startNew(level) },
-                    onTemplateClick = { template -> viewModel.openTemplate(template) },
-                    onSavedClick = { saved -> viewModel.openSaved(saved) },
+                    composerGoal = viewModel.composerGoal,
+                    composerMode = viewModel.composerMode,
+                    composerTarget = viewModel.composerTarget,
+                    composerLevel = viewModel.composerLevel,
+                    onGoalChange = viewModel::updateComposerGoal,
+                    onModeChange = viewModel::updateComposerMode,
+                    onTargetChange = viewModel::updateComposerTarget,
+                    onLevelChange = viewModel::updateComposerLevel,
+                    onCompose = viewModel::compose,
+                    onTemplateClick = viewModel::openTemplate,
+                    onSavedClick = viewModel::openSaved,
                     onSeeAllTemplates = { viewModel.selectTab(Tab.TEMPLATES) },
                     onSettings = { viewModel.selectTab(Tab.SETTINGS) },
-                    onStart = { viewModel.startNew() },
                 )
 
                 Tab.TEMPLATES -> TemplatesScreen(
                     templates = TemplateLibrary.all,
-                    onTemplateClick = { template -> viewModel.openTemplate(template) },
+                    onTemplateClick = viewModel::openTemplate,
+                    onStartBlank = { viewModel.startNew() },
                 )
 
                 Tab.LIBRARY -> LibraryScreen(
                     savedPrompts = viewModel.savedPrompts,
-                    onOpen = { saved -> viewModel.openSaved(saved) },
+                    onOpen = viewModel::openSaved,
                     onToggleFavorite = viewModel::toggleFavorite,
+                    onDuplicate = viewModel::duplicateSaved,
                     onDelete = viewModel::deleteSaved,
                     onCreate = { viewModel.startNew() },
                 )
@@ -172,9 +191,11 @@ private fun MainTabs(
                 Tab.SETTINGS -> SettingsScreen(
                     themeMode = viewModel.themeMode,
                     defaultLevel = viewModel.defaultLevel,
+                    defaultTarget = viewModel.defaultTarget,
                     savedCount = viewModel.savedPrompts.size,
                     onThemeChange = viewModel::setTheme,
-                    onDefaultLevelChange = viewModel::chooseDefaultLevel,
+                    onDefaultLevel = viewModel::chooseDefaultLevel,
+                    onDefaultTarget = viewModel::chooseDefaultTarget,
                     onClearLibrary = viewModel::clearLibrary,
                 )
             }
@@ -187,47 +208,57 @@ private fun AppBottomBar(
     selected: Tab,
     onSelect: (Tab) -> Unit,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 12.dp,
-        tonalElevation = 0.dp,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.background),
     ) {
-        NavigationBar(
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 0.dp,
+        Hairline()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Tab.entries.forEach { tab ->
-                val icon = bottomIcon(tab)
-                NavigationBarItem(
-                    selected = selected == tab,
-                    onClick = { onSelect(tab) },
-                    icon = {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = tab.label,
-                        )
-                    },
-                    label = {
-                        Text(
-                            text = tab.label,
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    ),
-                )
+                val active = selected == tab
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable { onSelect(tab) }
+                        .padding(vertical = 4.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(
+                        Modifier
+                            .height(2.dp)
+                            .fillMaxWidth(if (active) 0.28f else 0f)
+                            .background(MaterialTheme.colorScheme.primary),
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    Icon(
+                        imageVector = bottomIcon(tab),
+                        contentDescription = tab.label,
+                        tint = if (active) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.height(21.dp),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = tab.label,
+                        color = if (active) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 9.sp,
+                        letterSpacing = 0.4.sp,
+                    )
+                }
             }
         }
     }
 }
 
 private fun bottomIcon(tab: Tab): ImageVector = when (tab) {
-    Tab.HOME -> Icons.Outlined.Home
+    Tab.STUDIO -> Icons.Outlined.Create
     Tab.TEMPLATES -> Icons.AutoMirrored.Outlined.List
     Tab.LIBRARY -> Icons.Outlined.FavoriteBorder
     Tab.SETTINGS -> Icons.Outlined.Settings
@@ -236,5 +267,5 @@ private fun bottomIcon(tab: Tab): ImageVector = when (tab) {
 private fun copyPrompt(context: Context, text: String, viewModel: PromptViewModel) {
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
     clipboard.setPrimaryClip(ClipData.newPlainText("PromptForge prompt", text))
-    viewModel.notify("Prompt copied to clipboard")
+    viewModel.notify("Prompt copied")
 }

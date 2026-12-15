@@ -1,6 +1,7 @@
 package com.antigem.promptforge.ui.theme
 
 import android.app.Activity
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
@@ -22,62 +23,65 @@ import androidx.core.view.WindowCompat
 import com.antigem.promptforge.model.PromptLevel
 import com.antigem.promptforge.model.ThemeMode
 
+// Ink on paper, with one electric signal colour. No gradients on chrome.
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF5B4BDB),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFE6E0FF),
-    onPrimaryContainer = Color(0xFF1D125C),
-    secondary = Color(0xFFE85D75),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFDDE3),
-    onSecondaryContainer = Color(0xFF5C1222),
-    tertiary = Color(0xFF0F8F7E),
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFCFF5EC),
-    onTertiaryContainer = Color(0xFF06352F),
-    background = Color(0xFFF6F4FB),
-    onBackground = Color(0xFF17131F),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF17131F),
-    surfaceVariant = Color(0xFFECE8F5),
-    onSurfaceVariant = Color(0xFF5E586B),
-    outline = Color(0xFFD3CCE0),
-    outlineVariant = Color(0xFFE7E1F0),
-    error = Color(0xFFBA1A1A),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF410002),
-    inverseSurface = Color(0xFF332D3F),
-    inverseOnSurface = Color(0xFFF6F0FF),
-    inversePrimary = Color(0xFFC4B5FD),
+    primary = Color(0xFF1E3AE0),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDDE2FF),
+    onPrimaryContainer = Color(0xFF0B1660),
+    secondary = Color(0xFFD9452B),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFFFE1D9),
+    onSecondaryContainer = Color(0xFF4A0F05),
+    tertiary = Color(0xFF0B7A68),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFCFF4EC),
+    onTertiaryContainer = Color(0xFF04332C),
+    background = Color(0xFFF2EFE6),
+    onBackground = Color(0xFF14140F),
+    surface = Color(0xFFFBF9F2),
+    onSurface = Color(0xFF14140F),
+    surfaceVariant = Color(0xFFE7E2D4),
+    onSurfaceVariant = Color(0xFF5F5B50),
+    outline = Color(0xFFC9C2B2),
+    outlineVariant = Color(0xFFDFD9CA),
+    error = Color(0xFFB3261E),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD4),
+    onErrorContainer = Color(0xFF410E0B),
+    inverseSurface = Color(0xFF181811),
+    inverseOnSurface = Color(0xFFF4F1E6),
+    inversePrimary = Color(0xFFA9B7FF),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFC7B9FF),
-    onPrimary = Color(0xFF2B1A78),
-    primaryContainer = Color(0xFF3D2A92),
-    onPrimaryContainer = Color(0xFFE7E0FF),
-    secondary = Color(0xFFFFB2BE),
-    onSecondary = Color(0xFF5B1220),
-    secondaryContainer = Color(0xFF7A2333),
-    onSecondaryContainer = Color(0xFFFFDDE3),
-    tertiary = Color(0xFF5ADBC4),
-    onTertiary = Color(0xFF00382F),
-    tertiaryContainer = Color(0xFF005146),
-    onTertiaryContainer = Color(0xFFB9F5E9),
-    background = Color(0xFF0D0B13),
-    onBackground = Color(0xFFF2EDFA),
-    surface = Color(0xFF15111E),
-    onSurface = Color(0xFFF2EDFA),
-    surfaceVariant = Color(0xFF221C2E),
-    onSurfaceVariant = Color(0xFFB6AEC6),
-    outline = Color(0xFF4B435A),
-    outlineVariant = Color(0xFF332C40),
+    primary = Color(0xFFA9B7FF),
+    onPrimary = Color(0xFF0C1860),
+    primaryContainer = Color(0xFF22307A),
+    onPrimaryContainer = Color(0xFFDDE2FF),
+    secondary = Color(0xFFFF9C86),
+    onSecondary = Color(0xFF5A1408),
+    secondaryContainer = Color(0xFF7A2314),
+    onSecondaryContainer = Color(0xFFFFDAD0),
+    tertiary = Color(0xFF57E0C2),
+    onTertiary = Color(0xFF00251D),
+    tertiaryContainer = Color(0xFF06483C),
+    onTertiaryContainer = Color(0xFFB8F5E5),
+    background = Color(0xFF0D0D0B),
+    onBackground = Color(0xFFF3EFE2),
+    surface = Color(0xFF151512),
+    onSurface = Color(0xFFF3EFE2),
+    surfaceVariant = Color(0xFF20201A),
+    onSurfaceVariant = Color(0xFFA6A091),
+    outline = Color(0xFF45443B),
+    outlineVariant = Color(0xFF2D2D26),
     error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
     errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD6),
-    inverseSurface = Color(0xFFF2EDFA),
-    inverseOnSurface = Color(0xFF332D3F),
-    inversePrimary = Color(0xFF5B4BDB),
+    inverseSurface = Color(0xFFF3EFE2),
+    inverseOnSurface = Color(0xFF181811),
+    inversePrimary = Color(0xFF1E3AE0),
 )
 
 data class LevelColors(
@@ -94,117 +98,118 @@ fun PromptLevel.levelColors(): LevelColors {
     val dark = LocalAppDark.current
     return when (this) {
         PromptLevel.SIMPLE -> if (dark) LevelColors(
-            accent = Color(0xFF63E0BC),
-            container = Color(0xFF123B31),
-            onContainer = Color(0xFFB6F5E1),
+            accent = Color(0xFF57E0C2),
+            container = Color(0xFF0A3B31),
+            onContainer = Color(0xFFB8F5E5),
             glow = Color(0xFF0E5D4A),
         ) else LevelColors(
-            accent = Color(0xFF0A7D63),
-            container = Color(0xFFDDF6EC),
-            onContainer = Color(0xFF073D33),
-            glow = Color(0xFF9DEBD3),
+            accent = Color(0xFF0B7A68),
+            container = Color(0xFFD3F2E9),
+            onContainer = Color(0xFF043A30),
+            glow = Color(0xFF8FDCC9),
         )
 
         PromptLevel.INTERMEDIATE -> if (dark) LevelColors(
-            accent = Color(0xFF8CB8FF),
-            container = Color(0xFF172D52),
-            onContainer = Color(0xFFD9E7FF),
-            glow = Color(0xFF1B4D91),
+            accent = Color(0xFFA9B7FF),
+            container = Color(0xFF1B2A6E),
+            onContainer = Color(0xFFDDE2FF),
+            glow = Color(0xFF2A3DA8),
         ) else LevelColors(
-            accent = Color(0xFF1D5FD1),
-            container = Color(0xFFE0EAFF),
-            onContainer = Color(0xFF0A2D69),
-            glow = Color(0xFFAFC8FF),
+            accent = Color(0xFF1E3AE0),
+            container = Color(0xFFDDE2FF),
+            onContainer = Color(0xFF0B1660),
+            glow = Color(0xFFA9B7FF),
         )
 
         PromptLevel.ADVANCED -> if (dark) LevelColors(
-            accent = Color(0xFFC3A7FF),
-            container = Color(0xFF322052),
-            onContainer = Color(0xFFEADFFF),
-            glow = Color(0xFF5E32B8),
+            accent = Color(0xFFC9B2FF),
+            container = Color(0xFF2E1F52),
+            onContainer = Color(0xFFEDE3FF),
+            glow = Color(0xFF5B33B8),
         ) else LevelColors(
-            accent = Color(0xFF6D3BD1),
-            container = Color(0xFFEDE2FF),
-            onContainer = Color(0xFF2C0F63),
-            glow = Color(0xFFCBB2FF),
+            accent = Color(0xFF6B35D6),
+            container = Color(0xFFE9DEFF),
+            onContainer = Color(0xFF28105C),
+            glow = Color(0xFFC6AEFF),
         )
 
         PromptLevel.COMPLEX -> if (dark) LevelColors(
-            accent = Color(0xFFFFA2B6),
-            container = Color(0xFF4A1724),
-            onContainer = Color(0xFFFFD9E1),
-            glow = Color(0xFF9D2F4B),
+            accent = Color(0xFFFF9C86),
+            container = Color(0xFF441A11),
+            onContainer = Color(0xFFFFDAD0),
+            glow = Color(0xFF9D2F1C),
         ) else LevelColors(
-            accent = Color(0xFFC62A52),
-            container = Color(0xFFFFE1E8),
-            onContainer = Color(0xFF5A0A1E),
-            glow = Color(0xFFFFB3C5),
+            accent = Color(0xFFC93A22),
+            container = Color(0xFFFFDFD6),
+            onContainer = Color(0xFF4A0F05),
+            glow = Color(0xFFFFB3A1),
         )
     }
 }
 
+// Tight display type for headlines, generous body type for reading.
 private val AppTypography = Typography(
     displayLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Black,
-        fontSize = 46.sp,
-        lineHeight = 48.sp,
-        letterSpacing = (-1.8).sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 44.sp,
+        lineHeight = 45.sp,
+        letterSpacing = (-1.9).sp,
     ),
     displayMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Black,
-        fontSize = 38.sp,
-        lineHeight = 41.sp,
-        letterSpacing = (-1.4).sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 36.sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-1.5).sp,
     ),
     displaySmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 32.sp,
-        lineHeight = 36.sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 30.sp,
+        lineHeight = 33.sp,
         letterSpacing = (-1.0).sp,
     ),
     headlineLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 28.sp,
-        lineHeight = 33.sp,
+        fontWeight = FontWeight.Bold,
+        fontSize = 26.sp,
+        lineHeight = 30.sp,
         letterSpacing = (-0.7).sp,
     ),
     headlineMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 29.sp,
+        fontSize = 22.sp,
+        lineHeight = 27.sp,
         letterSpacing = (-0.4).sp,
     ),
     headlineSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 21.sp,
-        lineHeight = 26.sp,
-        letterSpacing = (-0.25).sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 19.sp,
+        lineHeight = 24.sp,
+        letterSpacing = (-0.2).sp,
     ),
     titleLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 19.sp,
-        lineHeight = 24.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 18.sp,
+        lineHeight = 23.sp,
         letterSpacing = (-0.2).sp,
     ),
     titleMedium = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
+        fontSize = 15.sp,
+        lineHeight = 21.sp,
         letterSpacing = 0.sp,
     ),
     titleSmall = TextStyle(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 19.sp,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
         letterSpacing = 0.1.sp,
     ),
     bodyLarge = TextStyle(
@@ -233,30 +238,31 @@ private val AppTypography = Typography(
         fontWeight = FontWeight.SemiBold,
         fontSize = 13.sp,
         lineHeight = 17.sp,
-        letterSpacing = 0.2.sp,
+        letterSpacing = 0.1.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 11.sp,
-        lineHeight = 15.sp,
-        letterSpacing = 0.4.sp,
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = FontFamily.Monospace,
         fontWeight = FontWeight.Medium,
         fontSize = 10.sp,
         lineHeight = 14.sp,
-        letterSpacing = 0.5.sp,
+        letterSpacing = 0.8.sp,
+    ),
+    labelSmall = TextStyle(
+        fontFamily = FontFamily.Monospace,
+        fontWeight = FontWeight.Medium,
+        fontSize = 9.sp,
+        lineHeight = 12.sp,
+        letterSpacing = 0.9.sp,
     ),
 )
 
+// Squarer than the default Material shapes: this is an instrument, not a toy.
 private val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(8.dp),
-    small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(18.dp),
-    large = RoundedCornerShape(24.dp),
-    extraLarge = RoundedCornerShape(30.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(8.dp),
+    medium = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(16.dp),
+    extraLarge = RoundedCornerShape(22.dp),
 )
 
 @Composable
@@ -265,7 +271,7 @@ fun PromptForgeTheme(
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) {
-        ThemeMode.SYSTEM -> androidx.compose.foundation.isSystemInDarkTheme()
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }

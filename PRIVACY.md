@@ -33,6 +33,13 @@ This data never leaves the device through the app. The app declares no
 - It does not use the share sheet except when you tap **Share**, and then only
   with the prompt you chose to share.
 
+## Voice input
+
+Tapping the mic on the Studio or Builder goal field opens the system's speech
+recognition. PromptForge does not request any microphone permission; the
+recognizer runs as a separate system activity. The recognized text is placed
+in the goal field like typed text.
+
 ## Backups
 
 The app sets `android:allowBackup="false"`. Saved prompts are not included in

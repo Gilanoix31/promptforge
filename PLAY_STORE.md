@@ -56,7 +56,7 @@ upload key.
 
 **Testing → Internal testing → Create new release**:
 - Upload `app-release.aab`.
-- Release name: `1.0.0 (1)`.
+- Release name: `2.0.0 (2)`.
 - Release notes: paste `fastlane/metadata/android/en-US/changelogs/1.txt`.
 - Add yourself as a tester, roll out, install from the opt-in link and smoke-test
   the exact bundle (this is the only runtime check a bundle needs).
@@ -120,19 +120,19 @@ permission**; the only entry in the manifest is the AndroidX-injected
 5. Tag and publish the GitHub release with the APK + AAB.
 
 ```bash
-git tag -a v1.0.1 -m "PromptForge 1.0.1"
-git push origin v1.0.1
-gh release create v1.0.1 \
+git tag -a v2.0.0 -m "PromptForge 2.0.0"
+git push origin v2.0.0
+gh release create v2.0.0 \
   app/build/outputs/apk/release/app-release.apk \
   app/build/outputs/bundle/release/app-release.aab \
-  --title "PromptForge 1.0.1" --notes-file RELEASE_NOTES.md
+  --title "PromptForge 2.0.0" --notes-file RELEASE_NOTES.md
 ```
 
 ## Pre-flight checklist
 
 - [x] Signed AAB builds and validates with `bundletool validate`
 - [x] Signed universal APK builds (all four ABIs)
-- [x] `versionCode 1`, `versionName 1.0.0`
+- [x] `versionCode 2`, `versionName 2.0.0`
 - [x] targetSdk 37 (above the current Play requirement)
 - [x] No internet permission, no analytics SDKs, no ads
 - [x] `allowBackup="false"` (data stays on device, excluded from cloud backup)
