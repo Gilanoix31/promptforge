@@ -52,15 +52,35 @@ Room, no DataStore, no network permission.
 
 ```bash
 cd ~/AndroidProjects/promptforge
-adev ./gradlew assembleDebug --console=plain        # debug APK
-adev ./gradlew testDebugUnitTest --console=plain   # 7 unit tests
-termux-open app/build/outputs/apk/debug/app-debug.apk   # Android installer
+adev ./gradlew assembleDebug --console=plain              # debug APK
+adev ./gradlew testDebugUnitTest --console=plain         # 7 unit tests
+ADEV_ALL_ABIS=1 adev ./gradlew bundleRelease assembleRelease   # Play AAB + signed APK
+termux-open app/build/outputs/apk/release/app-release.apk      # Android installer
 ```
 
-APK: `app/build/outputs/apk/debug/app-debug.apk` (~12 MB)
+| Artifact | Path |
+| --- | --- |
+| Debug APK | `app/build/outputs/apk/debug/app-debug.apk` |
+| Signed release APK (universal) | `app/build/outputs/apk/release/app-release.apk` |
+| Play upload bundle | `app/build/outputs/bundle/release/app-release.aab` |
 
 > Without a connected adb device, install by confirming the Android package
 > installer that `termux-open` opens.
+
+## Play Store
+
+The app is ready for the Play Store: signed AAB (validated with
+`bundletool`), targetSdk 37, no internet permission, `allowBackup="false"`,
+privacy policy, 512×512 store icon, 1024×500 feature graphic and listing copy
+in `fastlane/metadata/android/en-US/`.
+
+See **[PLAY_STORE.md](PLAY_STORE.md)** for the upload key, console
+declarations (data safety, content rating) and rollout steps, and
+**[PRIVACY.md](PRIVACY.md)** for the privacy policy.
+
+Release signing uses `keystore/promptforge-upload.jks`, configured through
+`keystore.properties`. Both are git-ignored — **back them up off the phone**;
+losing the upload key means a key reset before you can publish updates.
 
 ## Tests
 

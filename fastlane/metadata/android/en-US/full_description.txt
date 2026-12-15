@@ -1,0 +1,25 @@
+A rough idea in, a structured prompt out. PromptForge is a small offline workshop for writing prompts that get better answers from any AI chat — no account, no subscription, no network permission.
+
+FOUR LEVELS OF DEPTH
+• Simple — a goal, a tone and a format for everyday asks.
+• Intermediate — add a role, context, audience and guardrails.
+• Advanced — add examples, a reasoning approach and a quality bar.
+• Complex — a complete system + user prompt with variables, workflow, edge cases and an output contract.
+
+Switch depth at any time: your words stay exactly where you typed them.
+
+BUILT TO BE USED
+• A quality score (0–98) that points at the weakest part of your prompt, with up to four concrete fixes.
+• Combined, system and user views, with word and token estimates.
+• 21 starter templates across marketing, product, engineering, writing, research and planning.
+• A saved library with search, favourites and depth filters.
+• Copy in one tap, or share to any AI chat, notes app or teammate.
+• Light, dark and system themes, with a distinct accent palette for every depth.
+
+PRIVATE BY DESIGN
+PromptForge has no internet permission. Your prompts are assembled on this device from the words you type and stored in the app's private storage. There is no analytics, no advertising, no tracking, and no server to send anything to.
+
+WHO IT IS FOR
+Writers, designers, developers, marketers, students and anyone who uses AI chats and is tired of vague, generic answers. PromptForge helps you say what you actually mean: the audience, the outcome, the constraints and what a great answer looks like.
+
+Note: PromptForge does not generate the answer itself and does not connect to an AI model. It helps you write a better prompt, then you paste it into the AI tool you already use.

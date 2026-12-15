@@ -1,0 +1,9 @@
+First release.
+
+• Four depth levels: Simple, Intermediate, Advanced and Complex
+• Quality score with actionable tips
+• System + user prompt architecture for Complex prompts
+• 21 starter templates
+• Saved library with search and favourites
+• Light, dark and system themes
+• Fully offline: no network permission, no account, no tracking
