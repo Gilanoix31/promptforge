@@ -1,7 +1,13 @@
 # PromptForge — AI Prompt Maker
 
+[![Release](https://img.shields.io/github/v/release/Gilanoix31/promptforge?label=download%20APK&color=6D5BFF)](https://github.com/Gilanoix31/promptforge/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-E85D75.svg)](LICENSE)
+[![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-0F8F7E.svg)](https://developer.android.com)
+
 A fully offline prompt workshop for Android. Turn a rough idea into a structured,
 ready-to-paste prompt at four levels of depth.
+
+**[Download the latest APK](https://github.com/Gilanoix31/promptforge/releases/latest)** · Kotlin + Jetpack Compose · no account, no network permission.
 
 ## Four depth levels
 
