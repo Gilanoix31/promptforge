@@ -352,14 +352,34 @@ object PromptEngine {
             add("no watermark, no signature, no extra limbs, no garbled text")
         }.joinToString("; ")
         appendLine()
-        appendLine("Avoid: $avoid")
+        when (d.target) {
+            AiTarget.STABLE_DIFFUSION -> {
+                appendLine("Negative prompt: $avoid")
+            }
+            AiTarget.IDEOGRAM -> {
+                appendLine("Avoid: $avoid")
+                appendLine("Text in image: ${if (d.language != "English" && d.language.isNotBlank()) d.language else "only the exact text requested; otherwise none"}")
+            }
+            else -> appendLine("Avoid: $avoid")
+        }
         if (d.techniques.contains(Technique.NO_FILLER)) {
             appendLine()
             append("Keep the prompt to the visual facts: subject, style, light, composition, constraints.")
         }
-        if (d.target == AiTarget.MIDJOURNEY) {
-            appendLine()
-            append("--ar ${aspectCode(d.format)} --style raw")
+        when (d.target) {
+            AiTarget.MIDJOURNEY -> {
+                appendLine()
+                append("--ar ${aspectCode(d.format)} --style raw")
+            }
+            AiTarget.STABLE_DIFFUSION -> {
+                appendLine()
+                append("Settings hint: sampler/steps/CFG as your SD UI supports; keep the negative prompt separate.")
+            }
+            AiTarget.FIREFLY -> {
+                appendLine()
+                append("Use Adobe Firefly-safe content only (no brands, named artists, or copyrighted characters).")
+            }
+            else -> {}
         }
     }.trim()
 
@@ -404,6 +424,14 @@ object PromptEngine {
             }
         }
         appendTechniques(d)
+        when (d.target) {
+            AiTarget.RUNWAY -> append("Use one clear camera move and one main action.")
+            AiTarget.PIKA -> append("Favor a short, readable motion with a strong start/end frame.")
+            AiTarget.KLING -> append("Emphasize cinematic realism and consistent subject motion.")
+            AiTarget.LUMA -> append("Describe the keyframe transition and camera path clearly.")
+            AiTarget.MINIMAX -> append("Keep the scene coherent with natural motion and atmosphere.")
+            else -> append("Keep the motion physically plausible. Avoid text, logos, morphing faces and jump cuts.")
+        }
     }.trim()
 
     private fun shotBeat(index: Int, total: Int, d: PromptDraft): String = when (index) {
@@ -538,9 +566,34 @@ object PromptEngine {
 
     private fun targetDirective(target: AiTarget): String? = when (target) {
         AiTarget.GROK -> "Be direct. Skip the preamble and any restatement of the question."
-        AiTarget.CLAUDE -> "Use the section structure exactly; long context is expected, so do not summarize it away."
-        AiTarget.GEMINI -> "Follow the output format exactly. Do not add sections that were not requested."
+        AiTarget.CLAUDE, AiTarget.CLAUDE_CODE -> "Use the section structure exactly; long context is expected, so do not summarize it away."
+        AiTarget.GEMINI, AiTarget.GEMINI_CODE -> "Follow the output format exactly. Do not add sections that were not requested."
         AiTarget.LLAMA -> "Keep every instruction explicit and self-contained; assume no outside knowledge."
+        AiTarget.MISTRAL -> "Be concise and practical. Prefer clear steps over long explanation."
+        AiTarget.DEEPSEEK -> "Reason step by step internally, then give a clean, verified final answer."
+        AiTarget.PERPLEXITY -> "Prioritize factual accuracy. Cite sources when claims depend on external facts and separate facts from inference."
+        AiTarget.COHERE -> "Ground the answer in the provided context. If context is missing, say what is missing before guessing."
+        AiTarget.QWEN -> "Be structured and precise. Preserve requested language and formatting exactly."
+        AiTarget.META_AI -> "Keep the response clear, friendly, and easy to act on."
+        AiTarget.MICROSOFT_COPILOT -> "Be helpful and task-focused. Lead with the answer, then the key details."
+        AiTarget.PI -> "Be warm and clear, but keep advice concrete and specific."
+        AiTarget.POE -> "Write a self-contained prompt that works even without follow-up context."
+        AiTarget.CODEX -> "Prefer the smallest correct change. Be explicit about files, behavior, and verification."
+        AiTarget.REPLIT -> "Keep the solution runnable in a project context and mention files/commands when relevant."
+        AiTarget.WINDSURF -> "Act as an agentic coding brief: goal, constraints, files to touch, and how to verify."
+        AiTarget.AMAZON_Q -> "Call out AWS services, IAM/security implications, and safe defaults when relevant."
+        AiTarget.DEVIN -> "Write an autonomous task brief with objective, scope, constraints, and done criteria."
+        AiTarget.STABLE_DIFFUSION -> "Use comma-separated visual descriptors; keep prompt and negative prompt separate."
+        AiTarget.FLUX -> "Write natural, descriptive visual language; avoid keyword stuffing."
+        AiTarget.IDEOGRAM -> "Be explicit about any text in the image, typography, layout, and composition."
+        AiTarget.FIREFLY -> "Use commercially safe, brand-appropriate descriptions; avoid named living artists or trademarked characters."
+        AiTarget.IMAGEN -> "Describe the scene photorealistically with camera, lighting, and material detail."
+        AiTarget.RECRAFT -> "Specify style, palette, and whether the output should feel like vector/brand illustration."
+        AiTarget.RUNWAY -> "Describe one clear scene, camera motion, and timing; avoid multiple conflicting actions."
+        AiTarget.PIKA -> "Keep motion simple and readable in a short clip; describe the key action clearly."
+        AiTarget.KLING -> "Use cinematic motion, subject focus, and a clear start/end state."
+        AiTarget.LUMA -> "Describe the keyframe, camera path, and how the scene evolves over time."
+        AiTarget.MINIMAX -> "Focus on subject, motion, atmosphere, and a single coherent scene."
         else -> null
     }
 

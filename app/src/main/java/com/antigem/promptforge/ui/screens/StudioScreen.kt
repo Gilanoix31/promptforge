@@ -102,7 +102,7 @@ fun StudioScreen(
             ) {
                 BrandMark(size = 30.dp)
                 Spacer(Modifier.weight(1f))
-                MonoLabel("v2.0", color = MaterialTheme.colorScheme.onSurfaceVariant, size = 9)
+                MonoLabel("v2.1", color = MaterialTheme.colorScheme.onSurfaceVariant, size = 9)
                 Spacer(Modifier.width(4.dp))
                 IconAction(
                     icon = Icons.Outlined.Settings,
@@ -179,7 +179,7 @@ fun StudioScreen(
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Stat("11", "models")
+                Stat("${com.antigem.promptforge.model.AiTarget.entries.size}", "models")
                 StatDivider()
                 Stat("4", "depths")
                 StatDivider()

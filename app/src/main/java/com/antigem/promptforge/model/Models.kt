@@ -66,17 +66,52 @@ enum class AiTarget(
     val family: AiFamily,
     val hint: String,
 ) {
+    // Chat / reasoning models
     CHATGPT("ChatGPT", "GPT", AiFamily.CHAT, "System + user prompt"),
     CLAUDE("Claude", "CLD", AiFamily.CHAT, "Sections with long context"),
     GEMINI("Gemini", "GEM", AiFamily.CHAT, "Brief with a fixed output"),
     GROK("Grok", "GRK", AiFamily.CHAT, "Direct, no preamble"),
     LLAMA("Llama", "LLA", AiFamily.CHAT, "Local-model friendly"),
+    MISTRAL("Mistral", "MST", AiFamily.CHAT, "Concise instruction prompt"),
+    DEEPSEEK("DeepSeek", "DSK", AiFamily.CHAT, "Stepwise reasoning prompt"),
+    PERPLEXITY("Perplexity", "PPX", AiFamily.CHAT, "Research prompt with sources"),
+    COHERE("Cohere", "COH", AiFamily.CHAT, "Grounded RAG-ready prompt"),
+    QWEN("Qwen", "QWN", AiFamily.CHAT, "Structured multilingual prompt"),
+    META_AI("Meta AI", "MAI", AiFamily.CHAT, "Clear conversational prompt"),
+    MICROSOFT_COPILOT("Microsoft Copilot", "MCP", AiFamily.CHAT, "Task + context prompt"),
+    PI("Pi", "PI", AiFamily.CHAT, "Supportive conversational prompt"),
+    POE("Poe", "POE", AiFamily.CHAT, "Model-agnostic chat prompt"),
+
+    // Code models / assistants
+    COPILOT("GitHub Copilot", "CPL", AiFamily.CODE, "Spec + acceptance tests"),
+    CURSOR("Cursor", "CUR", AiFamily.CODE, "Repo-aware coding task"),
+    CLAUDE_CODE("Claude Code", "CC", AiFamily.CODE, "Repo task + constraints"),
+    GEMINI_CODE("Gemini Code Assist", "GCA", AiFamily.CODE, "Code task with context"),
+    CODEX("Codex", "CDX", AiFamily.CODE, "Precise coding instructions"),
+    REPLIT("Replit AI", "RPL", AiFamily.CODE, "Project-aware coding prompt"),
+    WINDSURF("Windsurf", "WND", AiFamily.CODE, "Agentic coding task"),
+    AMAZON_Q("Amazon Q", "AMQ", AiFamily.CODE, "AWS-aware coding prompt"),
+    DEVIN("Devin", "DVN", AiFamily.CODE, "Autonomous task brief"),
+
+    // Image models
     MIDJOURNEY("Midjourney", "MJ", AiFamily.IMAGE, "Visual prompt + parameters"),
     DALL_E("DALL-E", "DE", AiFamily.IMAGE, "Descriptive image brief"),
+    STABLE_DIFFUSION("Stable Diffusion", "SD", AiFamily.IMAGE, "Prompt + negative prompt"),
+    FLUX("Flux", "FLX", AiFamily.IMAGE, "Natural image prompt"),
+    IDEOGRAM("Ideogram", "IDG", AiFamily.IMAGE, "Design/text-aware image prompt"),
+    LEONARDO("Leonardo AI", "LEO", AiFamily.IMAGE, "Styled image prompt"),
+    FIREFLY("Adobe Firefly", "FF", AiFamily.IMAGE, "Commercial-safe image brief"),
+    IMAGEN("Imagen", "IMG", AiFamily.IMAGE, "Photorealistic image prompt"),
+    RECRAFT("Recraft", "RCF", AiFamily.IMAGE, "Brand/vector image prompt"),
+
+    // Video models
     SORA("Sora", "SOR", AiFamily.VIDEO, "Shot list with motion"),
     VEO("Veo", "VEO", AiFamily.VIDEO, "Cinematic clip brief"),
-    COPILOT("Copilot", "CPL", AiFamily.CODE, "Spec + acceptance tests"),
-    CURSOR("Cursor", "CUR", AiFamily.CODE, "Repo-aware coding task");
+    RUNWAY("Runway", "RWY", AiFamily.VIDEO, "Scene + camera prompt"),
+    PIKA("Pika", "PKA", AiFamily.VIDEO, "Short motion prompt"),
+    KLING("Kling", "KLG", AiFamily.VIDEO, "Cinematic motion prompt"),
+    LUMA("Luma Dream Machine", "LMA", AiFamily.VIDEO, "Keyframe/motion prompt"),
+    MINIMAX("MiniMax Hailuo", "MMX", AiFamily.VIDEO, "Subject + motion prompt");
 
     val isImage: Boolean get() = family == AiFamily.IMAGE
     val isVideo: Boolean get() = family == AiFamily.VIDEO

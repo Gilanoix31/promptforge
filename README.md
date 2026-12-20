@@ -27,7 +27,7 @@ ready-to-paste prompt at four levels of depth, for the model you pick.
 - **26 starter templates** across marketing, product, engineering, writing, research, planning and visual work.
 - **Copy & share** — send a prompt to any AI chat, notes app or teammate.
 - **Themes** — system / light / dark, each depth with its own accent palette.
-- **Target-aware prompts** — pick a model (ChatGPT, Claude, Gemini, Grok, Llama, Midjourney, DALL-E, Sora, Veo, Copilot, Cursor) and the prompt is formatted for it: Midjourney gets `--ar`/`--style raw` and style/light/composition/aspect fields, Sora/Veo get shot plans and camera notes, Copilot/Cursor get specs and acceptance criteria.
+- **Target-aware prompts** — pick from 38 model targets across chat, code, image and video (ChatGPT, Claude, Gemini, Grok, Llama, Mistral, DeepSeek, Perplexity, Cohere, Qwen, Meta AI, Microsoft Copilot, Pi, Poe, GitHub Copilot, Cursor, Claude Code, Gemini Code Assist, Codex, Replit, Windsurf, Amazon Q, Devin, Midjourney, DALL-E, Stable Diffusion, Flux, Ideogram, Leonardo, Adobe Firefly, Imagen, Recraft, Sora, Veo, Runway, Pika, Kling, Luma Dream Machine, MiniMax Hailuo) and the prompt is formatted for it (e.g. Midjourney `--ar`/`--style raw`, Stable Diffusion negative prompt, Perplexity source-grounded research, code specs/acceptance criteria, video shot/camera/motion plans).
 - **Voice input** — tap the mic on the Studio or Builder goal field and say the task; it fills the same field.
 - **No network, no account, no tracking** — prompts are assembled locally from your words.
 

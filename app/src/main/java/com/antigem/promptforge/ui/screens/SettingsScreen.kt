@@ -189,7 +189,7 @@ fun SettingsScreen(
             Column(Modifier.padding(horizontal = 20.dp)) {
                 SectionHeading(index = "04", title = "About")
                 Spacer(Modifier.height(12.dp))
-                SettingsRow(glyph = "i", title = "PromptForge", body = "Version 2.0.0 · build 2")
+                SettingsRow(glyph = "i", title = "PromptForge", body = "Version 2.1.0 · build 3")
                 Spacer(Modifier.height(8.dp))
                 SettingsRow(glyph = "◇", title = "How it works", body = "Your words are assembled into a structured brief on this device. No model runs inside the app; you paste the result into the AI you already use.")
                 Spacer(Modifier.height(8.dp))

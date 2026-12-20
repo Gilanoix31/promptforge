@@ -1,0 +1,6 @@
+PromptForge 2.1.0 — all models, better specs
+
+• Expanded model catalog: 38 AI targets across chat, code, image and video (ChatGPT, Claude, Gemini, Grok, Llama, Mistral, DeepSeek, Perplexity, Cohere, Qwen, Meta AI, Microsoft Copilot, Pi, Poe, GitHub Copilot, Cursor, Claude Code, Gemini Code Assist, Codex, Replit, Windsurf, Amazon Q, Devin, Midjourney, DALL-E, Stable Diffusion, Flux, Ideogram, Leonardo, Adobe Firefly, Imagen, Recraft, Sora, Veo, Runway, Pika, Kling, Luma Dream Machine, MiniMax Hailuo)
+• Model-specific prompt generation specs: per-model directives and formatting (e.g. Stable Diffusion negative prompt, Midjourney --ar/--style raw, Perplexity source-grounded research, code assistants with acceptance criteria, video shot/motion guidance)
+• Studio now shows the full model count and model picker adapts by task type
+• Voice/type-to-prompt flow retained and polished
